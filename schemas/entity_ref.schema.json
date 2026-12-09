@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://policyflow.uk/schemas/entity_ref.schema.json",
+  "title": "PolicyFlow Entity Reference",
+  "description": "A pointer to an entity owned elsewhere. PolicyFlow stores the identifier and the scheme that issued it, and does not store names, types, aliases or relationships. scheme is an external namespace such as policygraph, lei, fca-frn or companies-house. id is not restricted to the policy-data-core slug pattern, so a ref can carry an LEI, an FRN or another issuer's identifier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "scheme"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "scheme": {"type": "string", "minLength": 1}
+  }
+}

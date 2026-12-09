@@ -1,0 +1,17 @@
+# Reduced excerpt of https://www.fca.org.uk/robots.txt as retrieved on 2026-12-09.
+# The live file disallows every query-string URL for User-agent: * via `Disallow: /*?`,
+# with longer Allow rules for a few site assets. This fixture keeps those rules.
+
+User-agent: *
+
+# Do not index nor follow links that have a query string
+Disallow: /*?
+
+Allow: /sitemap.xml
+Allow: /core/*.css$
+Allow: /core/*.css?
+Allow: /core/*.js$
+Allow: /core/*.js?
+
+Disallow: /admin/
+Disallow: /search/
