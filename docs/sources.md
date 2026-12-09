@@ -2,6 +2,8 @@
 
 PolicyFlow should prefer official, canonical and machine-readable sources wherever available.
 
+Public accessibility does not imply a licence to copy or republish. The licence below is the one to apply before a collector persists or redistributes material from that source. Prefer canonical URLs, hashes and reproducible retrieval over mirroring document text.
+
 ## Initial priority sources
 
 ### Financial Conduct Authority
@@ -10,6 +12,13 @@ PolicyFlow should prefer official, canonical and machine-readable sources wherev
 - News and speeches: `https://www.fca.org.uk/news`
 - Handbook: `https://www.handbook.fca.org.uk/`
 - Financial Services Register: `https://register.fca.org.uk/`
+- Terms: `https://www.fca.org.uk/legal`
+
+Licence:
+
+- FCA Handbook content can be reproduced and adapted under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), together with the Handbook terms on the FCA legal page.
+- FCA content outside the Handbook needs the FCA's permission to republish. PolicyFlow may link to it and store a short listing title. It must not copy publication bodies, news pages or Register records into this repository.
+- The publications collector reads `https://www.fca.org.uk/robots.txt` first. For `User-agent: *` that file disallows query-string URLs (`Disallow: /*?`). The collector refuses those URLs, identifies itself, and waits at least one second between requests to `fca.org.uk` (longer if `Crawl-delay` is set). It fetches the path-only publications index and does not download publication pages.
 
 Initial use:
 
@@ -17,8 +26,8 @@ Initial use:
 - policy statements;
 - discussion papers;
 - finalised guidance;
-- Handbook changes;
-- regulatory signals and implementation material.
+- Handbook changes, once a Handbook collector exists;
+- regulatory signals and implementation material, by link and listing title unless the Handbook licence applies.
 
 ### GOV.UK / HM Treasury / HMRC
 
@@ -27,6 +36,10 @@ Initial use:
 - GOV.UK Search API: `https://www.search-api.publishing.service.gov.uk/`
 - HM Treasury: `https://www.gov.uk/government/organisations/hm-treasury`
 - HMRC: `https://www.gov.uk/government/organisations/hm-revenue-customs`
+
+Licence:
+
+- GOV.UK content is available under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) unless the page says otherwise. Crown copyright and third-party material on a page stay under that exception.
 
 Initial use:
 
@@ -42,6 +55,11 @@ Initial use:
 - Developer hub: `https://developer.parliament.uk/`
 - Bills API: `https://bills-api.parliament.uk/`
 - Hansard: `https://hansard.parliament.uk/`
+- Licence text: `https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/`
+
+Licence:
+
+- The UK Parliament APIs are covered by the [Open Parliament Licence v3.0](https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/).
 
 Initial use:
 
@@ -57,18 +75,30 @@ Initial use:
 - legislation.gov.uk: `https://www.legislation.gov.uk/`
 - Developer information: `https://www.legislation.gov.uk/developer`
 
+Licence:
+
+- legislation.gov.uk content is available under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
 Initial use:
 
 - Acts;
 - statutory instruments;
 - draft instruments where available;
-- commencement and amendment relationships;
+- commencement and amendment history as events in a flow;
 - canonical legal text and metadata.
 
 ### Prudential Regulation Authority / Bank of England
 
 - PRA policy: `https://www.bankofengland.co.uk/prudential-regulation/policy`
 - Bank of England: `https://www.bankofengland.co.uk/`
+- PRA Rulebook: `https://www.prarulebook.co.uk/`
+- Terms: `https://www.bankofengland.co.uk/legal`
+
+Licence:
+
+- Bank of England and PRA website content is for non-commercial use only: personal use, or internal use within an organisation. Reuse beyond that needs permission from the Bank.
+- PRA Rulebook reuse needs permission. Requests go to PRA Firm Enquiries, as set out on the Bank's legal page. PolicyFlow must not copy Rulebook text into this repository.
+- The Bank of England Database of statistics is a narrower exception: the Bank publishes that database under the Open Government Licence v3.0, with some third-party series excluded. That exception does not license PRA policy text or the Rulebook.
 
 Initial use:
 
@@ -77,39 +107,23 @@ Initial use:
 - supervisory statements;
 - prudential rule changes;
 - official cost-benefit material;
-- financial-system statistics.
+- financial-system statistics, under the database licence above.
 
-## Later entity and impact sources
+## Sources resolved elsewhere
+
+Company identity, filings metadata and economic series can be cited later as `entity_ref` schemes. The entity and relationship records themselves belong to PolicyGraph and to `mindblastsg/policy-data-core`. Record the licence before any collector for these sources is added.
 
 ### Companies House
 
 - Developer API: `https://developer.company-information.service.gov.uk/`
 
-Potential use:
-
-- company identity;
-- company numbers;
-- filings and corporate metadata;
-- entity resolution.
-
 ### Office for National Statistics
 
 - Developer portal: `https://developer.ons.gov.uk/`
 
-Potential use:
-
-- economic transmission variables;
-- sector, labour-market, price and activity data.
-
 ### Office for Budget Responsibility
 
 - Data: `https://obr.uk/data/`
-
-Potential use:
-
-- official policy costings;
-- fiscal forecasts and outturn comparisons;
-- tax and spending series.
 
 ## Source classes
 
@@ -120,8 +134,4 @@ Each source adapter should declare one of the following broad classes:
 - `political_signal`
 - `impact_evidence`
 
-A source class describes how the source should be interpreted. It does not remove the need for record-level provenance or uncertainty.
-
-## Licensing and reuse
-
-Public accessibility does not imply unrestricted republication. Each collector should document relevant reuse/licensing terms before raw source material is persisted or redistributed at scale. Prefer canonical URLs, hashes and reproducible retrieval over unnecessarily mirroring large document corpora.
+A source class describes how the source should be interpreted. It does not remove the need for record-level provenance or the licence above.

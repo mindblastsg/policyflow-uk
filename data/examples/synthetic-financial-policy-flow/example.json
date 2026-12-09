@@ -12,7 +12,10 @@
       "evt_demo_004",
       "evt_demo_005"
     ],
-    "lead_institution_ids": ["entity_demo_treasury", "entity_demo_regulator"],
+    "lead_institutions": [
+      {"id": "entity_demo_treasury", "scheme": "synthetic"},
+      {"id": "entity_demo_regulator", "scheme": "synthetic"}
+    ],
     "topic_ids": ["topic_demo_retail_investment"],
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-06-01T00:00:00Z",
@@ -29,7 +32,8 @@
       "assertion_kind": "SOURCE",
       "evidence_refs": ["doc_demo_001"],
       "title": "Reform announced",
-      "new_state": "ANNOUNCED"
+      "new_state": "ANNOUNCED",
+      "actor": {"id": "entity_demo_treasury", "scheme": "synthetic"}
     },
     {
       "event_id": "evt_demo_002",

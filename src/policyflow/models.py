@@ -27,6 +27,18 @@ class AssertionKind(StrEnum):
     HYPOTHESIS = "HYPOTHESIS"
 
 
+class EntityRef(BaseModel):
+    """Pointer to an entity owned by another scheme, such as PolicyGraph.
+
+    PolicyFlow does not store the entity's name, type or relationships.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1)
+    scheme: str = Field(min_length=1)
+
+
 class CollectedItem(BaseModel):
     """A minimally interpreted item emitted by a source collector."""
 
@@ -68,7 +80,8 @@ class PolicyEvent(BaseModel):
     assertion_kind: AssertionKind
 
     title: str | None = None
-    actor_entity_id: str | None = None
+    actor: EntityRef | None = None
+    affected_entities: list[EntityRef] = Field(default_factory=list)
     flow_id: str | None = None
     previous_state: str | None = None
     new_state: str | None = None
@@ -76,7 +89,6 @@ class PolicyEvent(BaseModel):
     event_at: datetime | None = None
     effective_at: datetime | None = None
     topic_ids: list[str] = Field(default_factory=list)
-    affected_entity_ids: list[str] = Field(default_factory=list)
     extraction_confidence: float | None = Field(default=None, ge=0, le=1)
     derived_by: str | None = None
     notes: str | None = None

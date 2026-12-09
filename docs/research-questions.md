@@ -2,10 +2,12 @@
 
 PolicyFlow should be evaluated as research infrastructure, not simply as a software product.
 
+Entity identity, lobbying, enforcement and influence analysis are out of scope for this repository. They belong to PolicyGraph and to the shared contracts in `mindblastsg/policy-data-core`. PolicyFlow cites those entities with an id and a scheme.
+
 ## Core feasibility
 
 1. Can public UK policy/regulatory processes be reconstructed as event flows with enough fidelity for serious research?
-2. Which relationships can be extracted deterministically, and which require human or probabilistic judgement?
+2. Which flow links and state transitions can be extracted deterministically, and which require human or probabilistic judgement?
 3. How often do official sources change without producing a genuinely material policy event?
 4. How reliably can one policy process be matched across HMT, Parliament, legislation.gov.uk, FCA and PRA sources?
 5. What is the smallest ontology that captures real policy branching without becoming a legal taxonomy project?
@@ -25,6 +27,8 @@ PolicyFlow should be evaluated as research infrastructure, not simply as a softw
 13. Which areas of the system generate the greatest amendment and cross-reference complexity?
 
 ## Economic and market research
+
+These questions sit outside PolicyFlow's schema. They need the entity and exposure data held by PolicyGraph.
 
 14. Can legal/regulatory events be mapped reproducibly to regulated activities, business models and listed firms?
 15. Can a transparent regulatory-materiality score distinguish legally significant changes from financially significant changes?

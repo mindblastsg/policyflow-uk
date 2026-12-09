@@ -78,50 +78,23 @@ response
        handbook rule
 ```
 
-### Entity
+### Entity reference
 
-A participant in, source of, target of or economically exposed party to a flow.
+PolicyFlow does not store entities. An `entity_ref` is an identifier plus the scheme that issued it:
 
-Initial entity types:
+```json
+{"id": "fca", "scheme": "policygraph"}
+```
 
-- `institution`
-- `organisation`
-- `company`
-- `sector`
-- `regulated_activity`
-- `financial_product`
-- `legal_instrument`
-- `policy_topic`
+Names, aliases, types and profiles live in PolicyGraph and in the shared contracts in `mindblastsg/policy-data-core`. Events may cite `actor` and `affected_entities`. Flows may cite `lead_institutions`. Those fields point at an entity. They do not describe it.
 
-### Relationship
+`scheme` is an external namespace such as `policygraph`, `lei`, `fca-frn` or `companies-house`. PolicyFlow does not enumerate schemes and does not check the identifier's checksum.
 
-A typed edge between objects.
+### Dependencies
 
-Initial relationship vocabulary:
+Procedural dependencies stay in PolicyFlow. A flow lists the events that belong to it. An event records `previous_state` and `new_state`.
 
-- `AMENDS`
-- `REPEALS`
-- `COMMENCES`
-- `MADE_UNDER`
-- `AUTHORISED_BY`
-- `IMPLEMENTS`
-- `RESPONDS_TO`
-- `CONSULTS_ON`
-- `SUPERSEDES`
-- `REFERENCES`
-- `DEFINES`
-- `APPLIES_TO`
-- `AFFECTS`
-- `REQUIRES`
-- `PROHIBITS`
-- `PERMITS`
-- `EXEMPTS`
-
-Every relationship should carry provenance and a relationship status:
-
-- `source_explicit`
-- `human_confirmed`
-- `machine_suggested`
+Typed edges between entities, including lobbying, enforcement and influence, are not a PolicyFlow schema. They belong to PolicyGraph and to `policy-data-core`.
 
 ## Policy state model
 
@@ -154,7 +127,7 @@ PolicyFlow must distinguish:
 - `published_at`: when the source says the information was published;
 - `event_at`: when the represented event occurred;
 - `effective_at`: when a legal/regulatory change takes effect;
-- `valid_from` / `valid_to`: interval during which a state or relationship is valid.
+- `valid_from` / `valid_to`: interval during which a flow state is valid.
 
 This distinction is required for historical reconstruction and eventual event studies.
 
@@ -170,22 +143,6 @@ A claim may be:
 
 PolicyFlow must never silently promote a machine-extracted or hypothesis field into `SOURCE`.
 
-## Future investor/economic layer
+## Out of scope
 
-The core ontology should support, but not yet assume, relationships such as:
-
-```text
-policy event
-  ↓
-regulated activity
-  ↓
-financial product / business process
-  ↓
-company / sector
-  ↓
-revenue, cost, capital, volume or pricing channel
-  ↓
-security / economic variable
-```
-
-This layer should remain derived analysis, separate from the legal truth layer.
+Entity identity, lobbying, enforcement, influence and economic exposure belong to PolicyGraph and to `mindblastsg/policy-data-core`. PolicyFlow records the policy flow and cites those projects by `entity_ref`.

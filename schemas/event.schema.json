@@ -16,7 +16,18 @@
     "event_id": {"type": "string", "minLength": 1},
     "event_type": {"type": "string", "minLength": 1},
     "title": {"type": ["string", "null"]},
-    "actor_entity_id": {"type": ["string", "null"]},
+    "actor": {
+      "anyOf": [
+        {"type": "null"},
+        {"$ref": "entity_ref.schema.json"}
+      ]
+    },
+    "affected_entities": {
+      "type": "array",
+      "items": {"$ref": "entity_ref.schema.json"},
+      "uniqueItems": true,
+      "default": []
+    },
     "flow_id": {"type": ["string", "null"]},
     "previous_state": {"type": ["string", "null"]},
     "new_state": {"type": ["string", "null"]},
@@ -39,12 +50,6 @@
       "uniqueItems": true
     },
     "topic_ids": {
-      "type": "array",
-      "items": {"type": "string"},
-      "uniqueItems": true,
-      "default": []
-    },
-    "affected_entity_ids": {
       "type": "array",
       "items": {"type": "string"},
       "uniqueItems": true,

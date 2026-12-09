@@ -1,12 +1,12 @@
 # PolicyFlow UK
 
-**PolicyFlow UK is an open, event-driven research infrastructure for tracking how UK financial policy, regulation and legislation move through institutions and into the economy.**
+**PolicyFlow UK is an open, event-driven research infrastructure for tracking how UK financial, fintech and crypto policy moves through procedural stages.**
 
 Most regulatory databases are archives: they organise documents, rules and legal text. PolicyFlow starts from a different premise:
 
 > **The useful object is the flow of change.**
 
-A policy moves through states such as announcement, consultation, legislation, secondary legislation, regulator rulemaking, implementation and enforcement. Each transition is an event. PolicyFlow captures those events, links them into auditable flows, preserves the source evidence and makes the resulting history machine-readable.
+A policy moves through states such as announcement, consultation, legislation, secondary legislation, regulator rulemaking and implementation. Each transition is an event. PolicyFlow captures those events, links them into auditable flows, preserves the source evidence and makes the resulting history machine-readable. Entity identity, lobbying, enforcement and influence analysis belong to PolicyGraph and to the shared contracts in `mindblastsg/policy-data-core`. PolicyFlow cites an entity by id and scheme.
 
 ```text
 policy signal
@@ -22,8 +22,6 @@ regulator consultation
 final rule
     ↓
 implementation
-    ↓
-economic exposure
 ```
 
 ## What PolicyFlow is trying to answer
@@ -32,9 +30,9 @@ economic exposure
 - Which policy processes are moving, slowing, branching or being withdrawn?
 - What changed relative to the previous proposal?
 - What is legally in force versus merely proposed or politically signalled?
-- Which institutions, sectors and entities are affected?
+- Which entity references, by id and scheme, are attached to an event or flow?
 - What is the evidence chain behind a machine-generated conclusion?
-- Can policy velocity, friction, materiality and regulatory exposure be measured reproducibly?
+- Can policy velocity, delay and withdrawal be measured reproducibly?
 
 ## Design principles
 
@@ -52,7 +50,7 @@ economic exposure
 The first release is deliberately narrow. It establishes:
 
 - a canonical event and flow ontology;
-- JSON Schemas for events, flows, entities and relationships;
+- JSON Schemas for events, flows and entity references;
 - source/version hashing and change detection;
 - a first FCA publication collector;
 - a synthetic gold-standard example flow;
@@ -125,8 +123,7 @@ tests/                    deterministic fixture-based regression tests
 - legislation.gov.uk
 - FCA publications and Handbook
 - PRA / Bank of England policy publications
-- Companies House and regulated-entity data
-- ONS, OBR and Bank of England economic datasets
+- entity identifiers, resolved in PolicyGraph rather than stored here
 
 ## Near-term roadmap
 
@@ -135,7 +132,7 @@ tests/                    deterministic fixture-based regression tests
 3. Add GOV.UK/HMT and Parliament collectors.
 4. Link events across institutions into the first real historical policy flows.
 5. Add temporal/delta queries and measure policy velocity.
-6. Only then begin the economic-exposure and market-materiality layer.
+6. Leave enforcement, lobbying, influence and economic exposure to PolicyGraph.
 
 ## Status
 

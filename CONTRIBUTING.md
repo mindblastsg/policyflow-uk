@@ -9,7 +9,7 @@ PolicyFlow is an experimental research infrastructure project. Contributions are
 - improve source parsing without changing semantics;
 - add tests for change detection or schema validation;
 - document a policy-process edge case;
-- identify an incorrect or ambiguous relationship type.
+- identify an incorrect or ambiguous flow state or event type.
 
 ## Contribution principles
 

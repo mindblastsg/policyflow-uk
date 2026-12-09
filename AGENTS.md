@@ -12,7 +12,7 @@ This repository is research infrastructure. Agents must preserve auditability an
 6. Historical observations are append-only. Corrections create new records or explicit supersession links.
 7. Prefer official APIs and canonical public sources over scraping or secondary reporting.
 8. A document is evidence. An event is a change. A flow is an ordered/related set of events.
-9. Do not silently create causal relationships. Machine-suggested relationships must be distinguishable from confirmed relationships.
+9. Do not invent entity, lobbying, enforcement or influence relationships. Those models belong to PolicyGraph and to `mindblastsg/policy-data-core`. PolicyFlow stores an `entity_ref` (`id` and `scheme`) only. Flow membership and state transitions must stay evidence-backed, and a machine-suggested flow link must stay distinguishable from a source-explicit one.
 10. Deterministic extraction and parsing should be preferred where possible. Use probabilistic models only where they add clear value.
 11. All schemas and ontology changes require documentation and tests.
 12. Research reproducibility takes precedence over UI convenience.
@@ -24,7 +24,7 @@ Use the following conceptual hierarchy:
 - `authoritative_state`: legislation, final regulator rules and canonical legal sources.
 - `formal_process`: consultations, government responses, parliamentary stages, regulator policy statements.
 - `political_signal`: speeches, debates, written statements and similar indicators.
-- `derived_analysis`: PolicyFlow calculations, classifications, entity mappings and model output.
+- `derived_analysis`: PolicyFlow calculations, classifications and model output. Entity mapping is not a PolicyFlow product.
 
 Never collapse these categories into one undifferentiated confidence score.
 
@@ -36,6 +36,7 @@ Never collapse these categories into one undifferentiated confidence score.
 - Raw source retrieval must be separable from interpretation.
 - Hash normalised bytes/text deterministically for change detection.
 - Tests must not depend on live external services unless explicitly marked as integration tests.
+- Collectors must respect robots.txt and a polite interval between requests. The FCA collector must not request a query-string URL on fca.org.uk.
 - Fixtures should use small captured samples and document their provenance.
 
 ## AI usage
@@ -54,4 +55,4 @@ Every AI-derived output should be capable of carrying:
 
 ## Project thesis
 
-PolicyFlow is not an AI search layer over regulatory documents. Its purpose is to create an auditable, temporal representation of **how policy moves** and, later, how those movements propagate into economic and market exposure.
+PolicyFlow is not an AI search layer over regulatory documents. Its purpose is to create an auditable, temporal representation of **how policy moves**: events, procedural stages, dependencies, timelines and sources.

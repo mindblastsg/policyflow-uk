@@ -22,9 +22,9 @@
       "items": {"type": "string"},
       "uniqueItems": true
     },
-    "lead_institution_ids": {
+    "lead_institutions": {
       "type": "array",
-      "items": {"type": "string"},
+      "items": {"$ref": "entity_ref.schema.json"},
       "uniqueItems": true,
       "default": []
     },

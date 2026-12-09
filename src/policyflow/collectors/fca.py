@@ -1,18 +1,58 @@
+"""FCA publications index collector.
+
+The collector reads https://www.fca.org.uk/robots.txt before any content
+request. fca.org.uk disallows query-string URLs (`Disallow: /*?`). This
+collector refuses those URLs even if a future robots.txt omitted the rule.
+
+It also waits at least one second between requests to fca.org.uk, or longer
+when robots.txt sets Crawl-delay. Publication pages are not downloaded. The
+index yields titles and canonical URLs only. FCA terms require permission
+before republication of non-Handbook content, so this collector does not store
+publication bodies.
+"""
+
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
-from urllib.parse import urljoin
+from typing import Protocol
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
 
 from policyflow.change_detection import content_hash
+from policyflow.collectors.robots import PoliteLimiter, RobotsDisallowed, RobotsPolicy
 from policyflow.models import CollectedItem
 
 
 FCA_PUBLICATIONS_URL = "https://www.fca.org.uk/publications"
+FCA_ROBOTS_URL = "https://www.fca.org.uk/robots.txt"
+FCA_HOSTS = frozenset({"www.fca.org.uk", "fca.org.uk"})
 USER_AGENT = "PolicyFlow-UK/0.1 (+https://github.com/mindblastsg/policyflow-uk)"
+DEFAULT_MIN_INTERVAL_SECONDS = 1.0
+_MAX_REDIRECTS = 5
+
+
+class _HttpResponse(Protocol):
+    status_code: int
+    text: str
+    headers: dict[str, str]
+
+    def raise_for_status(self) -> None: ...
+
+
+class _HttpClient(Protocol):
+    def get(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str],
+        timeout: float,
+        allow_redirects: bool,
+    ) -> _HttpResponse: ...
 
 
 def _document_id(url: str) -> str:
@@ -25,6 +65,61 @@ def _looks_like_publication_detail(href: str) -> bool:
     return len(parts) >= 3 and parts[0] == "publications"
 
 
+def _host(url: str) -> str:
+    return (urlsplit(url).hostname or "").lower()
+
+
+def _require_fca_url(url: str) -> None:
+    if _host(url) not in FCA_HOSTS:
+        raise ValueError(f"FCA collector refuses off-host URL: {url}")
+    if urlsplit(url).query:
+        raise RobotsDisallowed(url, "fca.org.uk disallows query-string URLs")
+
+
+def _location(headers: dict[str, str]) -> str | None:
+    for key, value in headers.items():
+        if key.lower() == "location":
+            return value
+    return None
+
+
+def _fetch(
+    client: _HttpClient,
+    limiter: PoliteLimiter,
+    url: str,
+    *,
+    timeout_seconds: float,
+    allow_redirects: bool,
+    policy: RobotsPolicy | None = None,
+) -> str:
+    current = url
+    for _ in range(_MAX_REDIRECTS + 1):
+        _require_fca_url(current)
+        if policy is not None:
+            reason = policy.refusal_reason(current)
+            if reason is not None:
+                raise RobotsDisallowed(current, reason)
+            limiter.wait(interval=policy.crawl_delay)
+        else:
+            limiter.wait()
+        response = client.get(
+            current,
+            headers={"User-Agent": USER_AGENT},
+            timeout=timeout_seconds,
+            allow_redirects=False,
+        )
+        if allow_redirects and response.status_code in {301, 302, 303, 307, 308}:
+            location = _location(response.headers)
+            if not location:
+                response.raise_for_status()
+                raise RuntimeError(f"Redirect from {current} had no Location header")
+            current = urljoin(current, location)
+            continue
+        response.raise_for_status()
+        return response.text
+    raise RuntimeError(f"Too many redirects fetching {url}")
+
+
 def parse_publication_index(
     html: str,
     *,
@@ -34,7 +129,8 @@ def parse_publication_index(
 
     This intentionally performs minimal interpretation. It identifies likely
     publication detail links and preserves their title/URL as the current
-    observable representation of the item in the index.
+    observable representation of the item in the index. It does not fetch
+    those URLs.
     """
 
     observed_at = observed_at or datetime.now(UTC)
@@ -73,15 +169,37 @@ def collect_publications(
     *,
     limit: int | None = None,
     timeout_seconds: float = 20.0,
-    session: requests.Session | None = None,
+    session: _HttpClient | None = None,
+    min_interval_seconds: float = DEFAULT_MIN_INTERVAL_SECONDS,
+    sleeper: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    publications_url: str = FCA_PUBLICATIONS_URL,
+    robots_url: str = FCA_ROBOTS_URL,
 ) -> list[CollectedItem]:
-    client = session or requests.Session()
-    response = client.get(
-        FCA_PUBLICATIONS_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=timeout_seconds,
-    )
-    response.raise_for_status()
+    """Fetch the FCA publications index after robots.txt allows it.
 
-    items = parse_publication_index(response.text)
+    `publications_url` exists so tests can prove a query-string URL is refused.
+    The command-line collector always uses the path-only index URL.
+    """
+
+    _require_fca_url(publications_url)
+    client: _HttpClient = session or requests.Session()
+    limiter = PoliteLimiter(min_interval_seconds, sleep=sleeper, clock=clock)
+    robots_body = _fetch(
+        client,
+        limiter,
+        robots_url,
+        timeout_seconds=timeout_seconds,
+        allow_redirects=True,
+    )
+    policy = RobotsPolicy.parse(robots_body, USER_AGENT)
+    page = _fetch(
+        client,
+        limiter,
+        publications_url,
+        timeout_seconds=timeout_seconds,
+        allow_redirects=True,
+        policy=policy,
+    )
+    items = parse_publication_index(page)
     return items if limit is None else items[:limit]

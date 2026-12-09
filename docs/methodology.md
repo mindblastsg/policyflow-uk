@@ -13,7 +13,7 @@ Collectors retrieve canonical public sources and preserve enough information to 
 - raw or minimally transformed content;
 - deterministic content hash.
 
-Collectors should not perform semantic interpretation during retrieval.
+Collectors should not perform semantic interpretation during retrieval. A collector must read the source's robots.txt before fetching content, refuse disallowed URLs, and wait between requests. The FCA publications collector refuses query-string URLs and waits at least one second between requests to fca.org.uk.
 
 ## 2. Version and change detection
 
@@ -79,10 +79,9 @@ At minimum keep separate:
 
 - `source_confidence`: authority of the underlying source category;
 - `extraction_confidence`: confidence in machine extraction/classification;
-- `relationship_confidence`: confidence that two objects are related;
-- `impact_confidence`: confidence in downstream economic interpretation.
+- `flow_link_confidence`: confidence that an event belongs to a flow.
 
-Authoritative legal state can have high source confidence while a downstream company-impact inference remains low confidence.
+Entity-relationship confidence and economic-impact confidence belong to PolicyGraph, not to this repository. Authoritative legal state can have high source confidence while a later exposure inference, made elsewhere, remains low confidence.
 
 ## 7. Reproducibility
 
@@ -98,6 +97,6 @@ Historical runs should not be silently recomputed in place when models change.
 
 ## 8. Research posture
 
-The system should make uncertainty visible. Failed classifications, unmatched events and ambiguous relationships are useful research outputs rather than errors to hide.
+The system should make uncertainty visible. Failed classifications, unmatched events and ambiguous flow links are useful research outputs rather than errors to hide.
 
 The initial goal is not comprehensive UK coverage. It is to demonstrate that a small number of policy flows can be reconstructed faithfully, queried temporally and extended into reproducible research variables.

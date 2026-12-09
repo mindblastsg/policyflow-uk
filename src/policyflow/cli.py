@@ -17,7 +17,10 @@ def _build_parser() -> argparse.ArgumentParser:
     ingest = subparsers.add_parser("ingest", help="Run a source collector")
     ingest_subparsers = ingest.add_subparsers(dest="source", required=True)
 
-    fca = ingest_subparsers.add_parser("fca", help="Collect FCA publication index items")
+    fca = ingest_subparsers.add_parser(
+        "fca",
+        help="Collect FCA publication index items, after robots.txt and a polite delay",
+    )
     fca.add_argument(
         "--state",
         type=Path,
