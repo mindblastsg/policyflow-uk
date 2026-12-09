@@ -8,6 +8,7 @@ from policyflow.collectors.fca import (
     FCA_PUBLICATIONS_URL,
     FCA_ROBOTS_URL,
     USER_AGENT,
+    FcaLiveFetchDisabled,
     collect_publications,
     parse_publication_index,
 )
@@ -166,6 +167,20 @@ def test_robots_failure_does_not_fetch_the_publications_index() -> None:
         collect_publications(session=session)
 
     assert [url for url, _headers in session.calls] == [FCA_ROBOTS_URL]
+
+
+def test_live_fetch_is_refused_unless_permission_is_explicit(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_get(self: object, *args: object, **kwargs: object) -> None:
+        raise AssertionError("requests.Session.get was called")
+
+    monkeypatch.setattr(requests.Session, "get", fail_get)
+
+    with pytest.raises(FcaLiveFetchDisabled) as refused:
+        collect_publications()
+    assert "Clause 4.8" in str(refused.value)
+
+    with pytest.raises(FcaLiveFetchDisabled):
+        collect_publications(session=requests.Session())
 
 
 def test_off_host_url_is_refused_before_any_request() -> None:

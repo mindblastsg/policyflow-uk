@@ -1,14 +1,17 @@
 """FCA publications index collector.
 
-The collector reads https://www.fca.org.uk/robots.txt before any content
-request. fca.org.uk disallows query-string URLs (`Disallow: /*?`). This
-collector refuses those URLs even if a future robots.txt omitted the rule.
+Live fetches are off unless the caller passes `permit_live_fetch=True`.
+Clause 4.8 of the FCA legal terms (https://www.fca.org.uk/legal) requires
+written permission before automated access. Tests inject a fixture transport
+and do not contact fca.org.uk.
 
-It also waits at least one second between requests to fca.org.uk, or longer
-when robots.txt sets Crawl-delay. Publication pages are not downloaded. The
-index yields titles and canonical URLs only. FCA terms require permission
-before republication of non-Handbook content, so this collector does not store
-publication bodies.
+When a live fetch is permitted, the collector reads
+https://www.fca.org.uk/robots.txt before any content request. fca.org.uk
+disallows query-string URLs (`Disallow: /*?`). This collector refuses those
+URLs even if a future robots.txt omitted the rule. It waits at least one
+second between requests, or longer when robots.txt sets Crawl-delay.
+Publication pages are not downloaded. The index yields titles and canonical
+URLs only.
 """
 
 from __future__ import annotations
@@ -30,10 +33,27 @@ from policyflow.models import CollectedItem
 
 FCA_PUBLICATIONS_URL = "https://www.fca.org.uk/publications"
 FCA_ROBOTS_URL = "https://www.fca.org.uk/robots.txt"
+FCA_TERMS_URL = "https://www.fca.org.uk/legal"
 FCA_HOSTS = frozenset({"www.fca.org.uk", "fca.org.uk"})
 USER_AGENT = "PolicyFlow-UK/0.1 (+https://github.com/mindblastsg/policyflow-uk)"
 DEFAULT_MIN_INTERVAL_SECONDS = 1.0
 _MAX_REDIRECTS = 5
+
+FCA_LIVE_FETCH_MESSAGE = (
+    "FCA automated access is pending written permission. "
+    f"Clause 4.8 of the FCA legal terms ({FCA_TERMS_URL}) requires the FCA's "
+    "prior written consent before an automated client accesses fca.org.uk. "
+    "No request was sent. Pass --i-have-fca-permission only after that written "
+    "permission exists. Live ingest priority is legislation.gov.uk, GOV.UK "
+    "and the UK Parliament APIs."
+)
+
+
+class FcaLiveFetchDisabled(RuntimeError):
+    """A live FCA request was refused because written permission has not been recorded."""
+
+    def __init__(self) -> None:
+        super().__init__(FCA_LIVE_FETCH_MESSAGE)
 
 
 class _HttpResponse(Protocol):
@@ -175,12 +195,20 @@ def collect_publications(
     clock: Callable[[], float] = time.monotonic,
     publications_url: str = FCA_PUBLICATIONS_URL,
     robots_url: str = FCA_ROBOTS_URL,
+    permit_live_fetch: bool = False,
 ) -> list[CollectedItem]:
     """Fetch the FCA publications index after robots.txt allows it.
 
     `publications_url` exists so tests can prove a query-string URL is refused.
     The command-line collector always uses the path-only index URL.
+
+    A real `requests.Session`, or the default session, contacts fca.org.uk.
+    That path stays closed unless `permit_live_fetch` is true. Fixture tests
+    pass their own transport and leave the flag unset.
     """
+
+    if not permit_live_fetch and (session is None or isinstance(session, requests.Session)):
+        raise FcaLiveFetchDisabled()
 
     _require_fca_url(publications_url)
     client: _HttpClient = session or requests.Session()

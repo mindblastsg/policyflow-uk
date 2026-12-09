@@ -37,6 +37,7 @@ Never collapse these categories into one undifferentiated confidence score.
 - Hash normalised bytes/text deterministically for change detection.
 - Tests must not depend on live external services unless explicitly marked as integration tests.
 - Collectors must respect robots.txt and a polite interval between requests. The FCA collector must not request a query-string URL on fca.org.uk.
+- Do not contact fca.org.uk from tests or CI. `policyflow ingest fca` must refuse a live fetch unless `--i-have-fca-permission` is set. FCA legal terms clause 4.8 require written permission for automated access.
 - Fixtures should use small captured samples and document their provenance.
 
 ## AI usage

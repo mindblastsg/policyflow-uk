@@ -13,7 +13,7 @@ Collectors retrieve canonical public sources and preserve enough information to 
 - raw or minimally transformed content;
 - deterministic content hash.
 
-Collectors should not perform semantic interpretation during retrieval. A collector must read the source's robots.txt before fetching content, refuse disallowed URLs, and wait between requests. The FCA publications collector refuses query-string URLs and waits at least one second between requests to fca.org.uk.
+Collectors should not perform semantic interpretation during retrieval. A collector must read the source's robots.txt before fetching content, refuse disallowed URLs, and wait between requests. The FCA publications collector refuses query-string URLs and waits at least one second between requests to fca.org.uk. Live FCA fetches stay off: clause 4.8 of the FCA legal terms requires written permission, so `policyflow ingest fca` sends no request unless `--i-have-fca-permission` is set. Tests use fixtures and must not contact fca.org.uk.
 
 ## 2. Version and change detection
 

@@ -4,6 +4,16 @@ PolicyFlow should prefer official, canonical and machine-readable sources wherev
 
 Public accessibility does not imply a licence to copy or republish. The licence below is the one to apply before a collector persists or redistributes material from that source. Prefer canonical URLs, hashes and reproducible retrieval over mirroring document text.
 
+## Live ingest priority
+
+FCA automated access is pending written permission. Clause 4.8 of the [FCA legal terms](https://www.fca.org.uk/legal) requires that consent before an automated client accesses fca.org.uk. `policyflow ingest fca` does not make a network request unless `--i-have-fca-permission` is set, and tests and CI must not contact fca.org.uk.
+
+The live-ingest priority is:
+
+- legislation.gov.uk
+- GOV.UK
+- the UK Parliament APIs
+
 ## Initial priority sources
 
 ### Financial Conduct Authority
@@ -18,7 +28,8 @@ Licence:
 
 - FCA Handbook content can be reproduced and adapted under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), together with the Handbook terms on the FCA legal page.
 - FCA content outside the Handbook needs the FCA's permission to republish. PolicyFlow may link to it and store a short listing title. It must not copy publication bodies, news pages or Register records into this repository.
-- The publications collector reads `https://www.fca.org.uk/robots.txt` first. For `User-agent: *` that file disallows query-string URLs (`Disallow: /*?`). The collector refuses those URLs, identifies itself, and waits at least one second between requests to `fca.org.uk` (longer if `Crawl-delay` is set). It fetches the path-only publications index and does not download publication pages.
+- The publications collector, when a live fetch is explicitly permitted, reads `https://www.fca.org.uk/robots.txt` first. For `User-agent: *` that file disallows query-string URLs (`Disallow: /*?`). The collector refuses those URLs, identifies itself, and waits at least one second between requests to `fca.org.uk` (longer if `Crawl-delay` is set). It fetches the path-only publications index and does not download publication pages.
+- FCA automated access is pending written permission. Clause 4.8 requires prior written consent for automated access. `policyflow ingest fca` prints that reason and sends no request unless `--i-have-fca-permission` is passed. CI runs the parser and robots checks against fixtures only.
 
 Initial use:
 

@@ -52,7 +52,7 @@ The first release is deliberately narrow. It establishes:
 - a canonical event and flow ontology;
 - JSON Schemas for events, flows and entity references;
 - source/version hashing and change detection;
-- a first FCA publication collector;
+- a fixture-tested FCA publication collector, with live access switched off until written permission exists;
 - a synthetic gold-standard example flow;
 - deterministic tests around `NEW`, `CHANGED` and `UNCHANGED` observations;
 - documented methodology and source-confidence rules.
@@ -75,7 +75,7 @@ emit source-level PolicyFlow event
 validate against schema
 ```
 
-Semantic classification such as `consultation_published` is intentionally a later stage. The collector itself only establishes what was observed and whether it changed.
+Semantic classification such as `consultation_published` is intentionally a later stage. The collector itself only establishes what was observed and whether it changed. That pipeline is tested from fixtures. It does not run against fca.org.uk unless FCA written permission has been recorded.
 
 ## Quick start
 
@@ -90,19 +90,15 @@ python -m pip install -e '.[dev]'
 pytest
 ```
 
-Run the first live collector:
+FCA automated access is pending written permission. Clause 4.8 of the [FCA legal terms](https://www.fca.org.uk/legal) requires that consent before an automated client accesses fca.org.uk.
 
 ```bash
-policyflow ingest fca --limit 50
+policyflow ingest fca
 ```
 
-The first run emits `NEW` observations and source-level events. A local hash-state file is written under `.policyflow/state/`. Running the same command again should produce no change events unless the observable FCA listing items changed.
+The command prints that reason and does not make a network request. `--i-have-fca-permission` is the only switch that allows a live fetch, and it should be passed only after the written permission exists.
 
-To include unchanged observations:
-
-```bash
-policyflow ingest fca --limit 50 --include-unchanged
-```
+The live-ingest priority is legislation.gov.uk, GOV.UK and the UK Parliament APIs.
 
 ## Repository map
 
@@ -118,10 +114,10 @@ tests/                    deterministic fixture-based regression tests
 
 ## Intended future source layers
 
+- legislation.gov.uk
 - GOV.UK / HM Treasury / HMRC
 - UK Parliament APIs
-- legislation.gov.uk
-- FCA publications and Handbook
+- FCA publications and Handbook, after written permission for automated access
 - PRA / Bank of England policy publications
 - entity identifiers, resolved in PolicyGraph rather than stored here
 

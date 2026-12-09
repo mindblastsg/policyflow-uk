@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from policyflow.collectors.fca import collect_publications
+from policyflow.collectors.fca import FCA_LIVE_FETCH_MESSAGE, collect_publications
 from policyflow.models import ChangeStatus
 from policyflow.pipeline import event_from_observation, observe_items
 from policyflow.state import load_hash_state, save_hash_state
@@ -19,7 +20,19 @@ def _build_parser() -> argparse.ArgumentParser:
 
     fca = ingest_subparsers.add_parser(
         "fca",
-        help="Collect FCA publication index items, after robots.txt and a polite delay",
+        help=(
+            "Collect FCA publication index items. Refuses to contact fca.org.uk "
+            "unless --i-have-fca-permission is set (FCA legal terms clause 4.8)."
+        ),
+    )
+    fca.add_argument(
+        "--i-have-fca-permission",
+        action="store_true",
+        help=(
+            "Allow network requests to fca.org.uk. Clause 4.8 of the FCA legal "
+            "terms requires written permission for automated access. Without "
+            "this flag, no request is sent."
+        ),
     )
     fca.add_argument(
         "--state",
@@ -41,8 +54,12 @@ def _emit(kind: str, payload: dict[str, object]) -> None:
 
 
 def _run_fca(args: argparse.Namespace) -> int:
+    if not args.i_have_fca_permission:
+        print(FCA_LIVE_FETCH_MESSAGE, file=sys.stderr)
+        return 1
+
     previous = load_hash_state(args.state)
-    items = collect_publications(limit=args.limit)
+    items = collect_publications(limit=args.limit, permit_live_fetch=True)
     observations, next_state = observe_items(items, previous)
     by_document = {item.document_id: item for item in items}
 
